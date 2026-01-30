@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>KR1PTX | DUEL CORE V3</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Teko:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <script
+      src="https://kit.fontawesome.com/a076d05399.js"
+      crossorigin="anonymous"
+    ></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script
+      type="text/javascript"
+      src="https://s3.tradingview.com/tv.js"
+    ></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              bg: "#000000",
+              panel: "#080808",
+              border: "#1a1a1a",
+              p1: "#00f0ff",
+              p2: "#ff003c",
+              green: "#00ff41",
+            },
+            fontFamily: {
+              head: ["Teko", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"],
+            },
+            spacing: {
+              "safe-b": "env(safe-area-inset-bottom)",
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      /* RESET & BASE */
+      body {
+        background-color: #000;
+        color: #fff;
+        font-family: "Teko", sans-serif;
+        height: 100dvh;
+        width: 100vw;
+        overflow: hidden;
+        margin: 0;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .tech-grid {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: -1;
+        background-image: linear-gradient(
+            rgba(20, 20, 20, 0.5) 1px,
+            transparent 1px
+          ),
+          linear-gradient(90deg, rgba(20, 20, 20, 0.5) 1px, transparent 1px);
+        background-size: 40px 40px;
+        opacity: 0.5;
+      }
+
+      .cyber-input {
+        background: #050505;
+        border: 1px solid #333;
+        color: #fff;
+        font-family: "JetBrains Mono";
+        padding: 15px;
+        width: 100%;
+        text-align: center;
+        outline: none;
+        border-radius: 0;
+        font-size: 18px;
+      }
+      .cyber-input:focus {
+        border-color: #00f0ff;
+      }
+
+      .cyber-btn {
+        background: #111;
+        border: 1px solid #333;
+        color: #ccc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 15px;
+        cursor: pointer;
+        font-size: 20px;
+        font-weight: bold;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        transition: 0.1s;
+      }
+      .cyber-btn:active {
+        transform: scale(0.98);
+        background: #222;
+      }
+      .cyber-btn.cyan {
+        border-color: #00f0ff;
+        color: #00f0ff;
+        background: rgba(0, 240, 255, 0.05);
+      }
+      .cyber-btn.cyan:active {
+        background: #00f0ff;
+        color: #000;
+      }
+      .cyber-btn.red {
+        border-color: #ff003c;
+        color: #ff003c;
+        background: rgba(255, 0, 60, 0.05);
+      }
+      .cyber-btn.red:active {
+        background: #ff003c;
+        color: #000;
+      }
+      .cyber-btn.white {
+        border-color: #666;
+        color: #aaa;
+        background: rgba(255, 255, 255, 0.05);
+      }
+      .cyber-btn.white:active {
+        background: #fff;
+        color: #000;
+      }
+      .cyber-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        filter: grayscale(1);
+      }
+
+      .view-layer {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: #000;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+      }
+      .center-content {
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .trade-btn {
+        flex: 1;
+        height: 64px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-family: "JetBrains Mono";
+        font-weight: bold;
+        border: 1px solid #333;
+        border-radius: 4px;
+      }
+      .btn-long {
+        background: #051a05;
+        color: #00ff41;
+        border-color: #004d1a;
+      }
+      .btn-long:active {
+        background: #00ff41;
+        color: #000;
+      }
+      .btn-short {
+        background: #1a0505;
+        color: #ff003c;
+        border-color: #4d0012;
+      }
+      .btn-short:active {
+        background: #ff003c;
+        color: #000;
+      }
+      .btn-close {
+        background: #fff;
+        color: #000;
+        font-size: 18px;
+        letter-spacing: 2px;
+      }
+
+      .avatar {
+        width: 48px;
+        height: 48px;
+        background-color: #111;
+        border: 1px solid #333;
+        background-size: cover;
+        background-position: center;
+        flex-shrink: 0;
+      }
+
+      input[type="range"] {
+        -webkit-appearance: none;
+        width: 100%;
+        background: transparent;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        height: 24px;
+        width: 24px;
+        border-radius: 50%;
+        background: #fff;
+        cursor: pointer;
+        margin-top: -10px;
+        box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        width: 100%;
+        height: 4px;
+        cursor: pointer;
+        background: #333;
+        border-radius: 2px;
+      }
+
+      .loader {
+        border: 2px solid #333;
+        border-top: 2px solid #00f0ff;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+      }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="tech-grid"></div>
+
+    <div id="view-login" class="view-layer center-content">
+      <div class="w-full max-w-xs text-center">
+        <h1 class="text-6xl font-bold mb-2 tracking-widest italic">
+          DUEL<span class="text-p1">CORE</span>
+        </h1>
+        <p class="font-mono text-xs text-gray-600 mb-10 tracking-[0.4em]">
+          SYSTEM ACCESS V3.0
+        </p>
+
+        <input
+          id="uID"
+          type="text"
+          placeholder="OPERATOR ID"
+          class="cyber-input mb-4 uppercase"
+        />
+        <input
+          id="uKey"
+          type="password"
+          placeholder="SECURITY KEY"
+          class="cyber-input mb-8"
+        />
+        <button onclick="Auth.login()" id="btnLogin" class="cyber-btn w-full">
+          INITIALIZE
+        </button>
+        <div
+          id="loginMsg"
+          class="mt-6 text-xs font-mono text-red-500 min-h-[20px]"
+        ></div>
+      </div>
+    </div>
+
+    <div id="view-lobby" class="hidden view-layer">
+      <div
+        class="w-full p-6 flex justify-between items-start border-b border-gray-900 bg-panel"
+      >
+        <div>
+          <div class="text-3xl font-bold italic text-white">LOBBY</div>
+          <div class="text-[10px] text-gray-500 font-mono tracking-widest">
+            NETWORK ONLINE
+          </div>
+        </div>
+        <div class="text-right flex items-center gap-4">
+          <div>
+            <div
+              id="lobbyUser"
+              class="text-xl font-bold leading-none text-white"
+            >
+              ---
+            </div>
+            <div id="lobbyXP" class="text-p1 font-mono text-sm mt-1">
+              --- XP
+            </div>
+          </div>
+          <div id="lobbyAvatar" class="avatar"></div>
+        </div>
+      </div>
+
+      <div
+        class="flex-1 flex flex-col items-center justify-center p-6 gap-4 w-full max-w-md mx-auto"
+      >
+        <button
+          onclick="App.goTo('create')"
+          class="cyber-btn cyan w-full h-24 text-2xl group flex-col gap-1"
+        >
+          <span>HOST BATTLE</span>
+          <span
+            class="text-[10px] font-mono text-gray-500 group-hover:text-black normal-case opacity-70"
+            >Create Room & Invite</span
+          >
+        </button>
+
+        <button
+          onclick="App.goTo('join')"
+          class="cyber-btn red w-full h-24 text-2xl group flex-col gap-1"
+        >
+          <span>JOIN BATTLE</span>
+          <span
+            class="text-[10px] font-mono text-gray-500 group-hover:text-black normal-case opacity-70"
+            >Enter Room Code</span
+          >
+        </button>
+
+        <button
+          onclick="Game.startPractice()"
+          class="cyber-btn white w-full h-20 text-xl group flex-col gap-1 mt-4"
+        >
+          <span>PRACTICE MODE</span>
+          <span
+            class="text-[10px] font-mono text-gray-500 group-hover:text-white normal-case opacity-70"
+            >Risk Free Training / Solo</span
+          >
+        </button>
+      </div>
+
+      <div class="p-6 text-center">
+        <button
+          onclick="Auth.logout()"
+          class="text-gray-600 font-mono text-xs uppercase tracking-widest p-4"
+        >
+          Terminate Session
+        </button>
+      </div>
+    </div>
+
+    <div id="view-create" class="hidden view-layer center-content">
+      <div class="w-full max-w-xs bg-panel border border-border p-6">
+        <h2 class="text-3xl font-bold mb-8 text-center text-p1">SETUP</h2>
+
+        <div class="mb-8">
+          <div
+            class="flex justify-between font-mono text-xs text-gray-500 mb-4"
+          >
+            <span>WAGER</span>
+            <span class="text-white font-bold"
+              ><span id="wVal">100</span> XP</span
+            >
+          </div>
+          <input
+            id="wagerInput"
+            type="range"
+            min="100"
+            max="1000"
+            step="100"
+            value="100"
+            oninput="document.getElementById('wVal').innerText=this.value"
+          />
+        </div>
+
+        <button
+          onclick="Game.create()"
+          id="btnCreate"
+          class="cyber-btn cyan w-full mb-4"
+        >
+          CONFIRM PAYMENT
+        </button>
+        <button
+          onclick="App.goTo('lobby')"
+          class="w-full text-gray-500 text-xs font-mono py-2"
+        >
+          CANCEL
+        </button>
+      </div>
+    </div>
+
+    <div id="view-waiting" class="hidden view-layer center-content text-center">
+      <div class="font-mono text-xs text-p1 animate-pulse mb-6 tracking-widest">
+        AWAITING CONNECTION
+      </div>
+
+      <div class="bg-panel border border-border p-8 mb-8 w-full max-w-xs">
+        <div
+          id="generatedCode"
+          class="text-6xl font-mono font-bold text-white tracking-widest select-all"
+        >
+          ????
+        </div>
+        <div class="text-[10px] text-gray-600 mt-2 font-mono">ROOM CODE</div>
+      </div>
+
+      <button
+        id="btnCancel"
+        onclick="Game.cancel()"
+        class="text-red-500 border border-red-900 px-8 py-3 font-mono text-xs hover:bg-red-900 hover:text-white transition w-full max-w-xs"
+      >
+        CANCEL & REFUND
+      </button>
+    </div>
+
+    <div id="view-join" class="hidden view-layer center-content">
+      <div class="w-full max-w-xs bg-panel border border-border p-6">
+        <h2 class="text-3xl font-bold mb-8 text-center text-p2">INFILTRATE</h2>
+        <input
+          id="joinCode"
+          type="text"
+          maxlength="4"
+          placeholder="CODE"
+          class="cyber-input mb-8 text-3xl uppercase tracking-widest"
+        />
+        <button
+          onclick="Game.join()"
+          id="btnJoin"
+          class="cyber-btn red w-full mb-4"
+        >
+          PAY & FIGHT
+        </button>
+        <button
+          onclick="App.goTo('lobby')"
+          class="w-full text-gray-500 text-xs font-mono py-2"
+        >
+          CANCEL
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="view-arena"
+      class="hidden fixed inset-0 z-50 bg-black flex flex-col"
+    >
+      <div
+        class="h-14 flex justify-between items-center px-4 bg-panel border-b border-border shrink-0"
+      >
+        <div class="flex items-center gap-2">
+          <div id="connStatus" class="w-2 h-2 bg-red-500 rounded-full"></div>
+          <div class="font-mono text-[10px] text-gray-400">BTC/USDT</div>
+        </div>
+        <div
+          id="battleTimer"
+          class="text-3xl font-bold text-white font-mono tracking-tighter"
+        >
+          05:00
+        </div>
+        <div class="font-mono text-[10px] text-gray-400">
+          POT: <span id="potSize" class="text-white">---</span>
+        </div>
+      </div>
+
+      <div
+        id="practiceIndicator"
+        class="hidden w-full bg-blue-900/30 text-blue-300 text-center text-[10px] font-mono py-1 border-b border-blue-900"
+      >
+        /// PRACTICE MODE ACTIVE - NO XP RISK ///
+      </div>
+
+      <div id="chart-wrapper" class="flex-1 w-full bg-black relative">
+        <div id="chart-container" class="absolute inset-0"></div>
+      </div>
+
+      <div
+        class="h-20 bg-panel border-t border-border shrink-0 grid grid-cols-2"
+      >
+        <div
+          class="border-r border-border p-2 flex flex-col justify-center relative overflow-hidden"
+        >
+          <div class="flex justify-between items-center mb-1 relative z-10">
+            <span class="text-[10px] font-mono text-gray-500">YOU</span>
+            <span id="p1Status" class="text-[9px] font-mono text-gray-600"
+              >FLAT</span
+            >
+          </div>
+          <div
+            id="p1PnL"
+            class="text-2xl font-bold text-gray-700 relative z-10"
+          >
+            0.00%
+          </div>
+        </div>
+
+        <div class="p-2 flex flex-col justify-center text-right" id="p2Box">
+          <div class="flex justify-between items-center mb-1">
+            <span id="p2Status" class="text-[9px] font-mono text-gray-600"
+              >FLAT</span
+            >
+            <span class="text-[10px] font-mono text-gray-500">OPPONENT</span>
+          </div>
+          <div id="p2PnL" class="text-2xl font-bold text-gray-700">0.00%</div>
+        </div>
+      </div>
+
+      <div
+        id="controls"
+        class="bg-black p-3 shrink-0 pb-safe-b border-t border-border"
+      >
+        <div class="flex justify-between items-center mb-4 px-1">
+          <span class="text-[10px] font-mono text-gray-500">LEVERAGE</span>
+          <span id="levDisplay" class="text-p1 font-bold font-mono">10x</span>
+        </div>
+        <div class="mb-4 px-1">
+          <input
+            type="range"
+            min="1"
+            max="50"
+            value="10"
+            class="w-full h-1 bg-gray-700 appearance-none rounded cursor-pointer accent-white"
+            oninput="document.getElementById('levDisplay').innerText = this.value + 'x'; Trading.leverage = parseInt(this.value);"
+          />
+        </div>
+
+        <div class="flex gap-3 h-16 w-full relative">
+          <div id="btnGroup" class="flex gap-3 w-full h-full">
+            <button onclick="Trading.open('long')" class="trade-btn btn-long">
+              <div class="text-xl">LONG</div>
+              <div class="text-[10px] mt-1 opacity-70">BTC UP</div>
+            </button>
+            <button onclick="Trading.open('short')" class="trade-btn btn-short">
+              <div class="text-xl">SHORT</div>
+              <div class="text-[10px] mt-1 opacity-70">BTC DOWN</div>
+            </button>
+          </div>
+          <button
+            onclick="Trading.close()"
+            id="btnClose"
+            class="hidden absolute inset-0 w-full h-full btn-close font-bold border border-white"
+          >
+            CLOSE POSITION
+          </button>
+        </div>
+
+        <button
+          id="practiceExitBtn"
+          onclick="Game.backToLobby()"
+          class="hidden w-full mt-4 text-xs font-mono text-gray-500 py-2 border border-gray-800"
+        >
+          EXIT PRACTICE MODE
+        </button>
+      </div>
+    </div>
+
+    <div id="view-result" class="hidden view-layer center-content bg-black/95">
+      <div class="w-full max-w-sm text-center">
+        <h1 id="resTitle" class="text-7xl font-bold italic mb-2 text-white">
+          FINISHED
+        </h1>
+        <div class="w-full h-px bg-gray-800 mb-8"></div>
+
+        <div class="grid grid-cols-2 gap-8 mb-12">
+          <div>
+            <div class="text-[10px] font-mono text-gray-500 mb-1">YOU</div>
+            <div id="resYou" class="text-3xl font-bold text-white">0.0%</div>
+          </div>
+          <div>
+            <div class="text-[10px] font-mono text-gray-500 mb-1">ENEMY</div>
+            <div id="resEnemy" class="text-3xl font-bold text-white">0.0%</div>
+          </div>
+        </div>
+
+        <div
+          id="resSub"
+          class="font-mono text-sm text-p1 mb-12 border border-p1/30 bg-p1/10 p-4"
+        >
+          CALCULATING RESULTS...
+        </div>
+
+        <button onclick="Game.backToLobby()" class="cyber-btn w-full">
+          RETURN TO LOBBY
+        </button>
+      </div>
+    </div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+      import {
+        getFirestore,
+        doc,
+        getDoc,
+        updateDoc,
+        onSnapshot,
+        increment,
+        runTransaction,
+        deleteDoc,
+      } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+      // FIREBASE CONFIG
+      const firebaseConfig = {
+        apiKey: "AIzaSyBqy85IsGNenaRLBBrbc6ROgHBKfO9yynY",
+        authDomain: "solpaymentsystem.firebaseapp.com",
+        projectId: "solpaymentsystem",
+        storageBucket: "solpaymentsystem.firebasestorage.app",
+        messagingSenderId: "43751937486",
+        appId: "1:43751937486:web:8e6f9b089ec55fa0ff879f",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      // STATE VARIABLES
+      let currentUser, userData, currentBattleId, isHost;
+      let livePrice = 0;
+      let ws;
+      let unsub;
+      let timerInterval;
+      let gameActive = false;
+      let isPractice = false; // NEW FLAG
+
+      window.App = {
+        goTo: (view) => {
+          document
+            .querySelectorAll('[id^="view-"]')
+            .forEach((el) => el.classList.add("hidden"));
+          document.getElementById("view-" + view).classList.remove("hidden");
+
+          if (view === "lobby") {
+            document.getElementById("lobbyUser").innerText = currentUser;
+            document.getElementById("lobbyXP").innerText =
+              (userData?.xp || 0) + " XP";
+            if (userData.profile?.avatar) {
+              document.getElementById(
+                "lobbyAvatar"
+              ).style.backgroundImage = `url('${userData.profile.avatar}')`;
+              document.getElementById("lobbyAvatar").style.border =
+                "1px solid #333";
+            }
+          }
+          if (view === "arena") {
+            if (!document.getElementById("chart-container").hasChildNodes()) {
+              new TradingView.widget({
+                autosize: true,
+                symbol: "BINANCE:BTCUSDT",
+                interval: "1",
+                timezone: "Etc/UTC",
+                theme: "dark",
+                style: "1",
+                locale: "en",
+                toolbar_bg: "#000000",
+                enable_publishing: false,
+                hide_top_toolbar: true,
+                hide_legend: true,
+                save_image: false,
+                container_id: "chart-container",
+                allow_symbol_change: false,
+              });
+            }
+          }
+        },
+      };
+
+      window.Auth = {
+        async login() {
+          const u = document.getElementById("uID").value.trim();
+          const p = document.getElementById("uKey").value.trim();
+          const btn = document.getElementById("btnLogin");
+          const msg = document.getElementById("loginMsg");
+
+          if (!u || !p) return;
+
+          btn.innerHTML = '<span class="loader"></span>';
+          btn.disabled = true;
+
+          try {
+            const snap = await getDoc(doc(db, "users", u));
+            if (snap.exists() && snap.data().pass === p) {
+              currentUser = u;
+              userData = snap.data();
+              // Live update XP
+              onSnapshot(doc(db, "users", u), (d) => {
+                userData = d.data();
+                if (
+                  !document
+                    .getElementById("view-lobby")
+                    .classList.contains("hidden")
+                ) {
+                  document.getElementById("lobbyXP").innerText =
+                    (userData?.xp || 0) + " XP";
+                }
+              });
+              App.goTo("lobby");
+            } else {
+              msg.innerText = "ACCESS DENIED";
+              btn.innerText = "INITIALIZE";
+              btn.disabled = false;
+            }
+          } catch (e) {
+            console.error(e);
+            msg.innerText = "CONNECTION ERROR";
+            btn.innerText = "INITIALIZE";
+            btn.disabled = false;
+          }
+        },
+        logout() {
+          location.reload();
+        },
+      };
+
+      window.Trading = {
+        leverage: 10,
+        entry: 0,
+        dir: null,
+        pnl: 0, // Closed PnL
+        isOpen: false,
+
+        init() {
+          if (ws) ws.close();
+          const connect = () => {
+            ws = new WebSocket(
+              "wss://stream.binance.com:9443/ws/btcusdt@trade"
+            );
+
+            ws.onopen = () => {
+              document
+                .getElementById("connStatus")
+                .classList.remove("bg-red-500");
+              document
+                .getElementById("connStatus")
+                .classList.add("bg-green-500", "animate-pulse");
+            };
+
+            ws.onmessage = (e) => {
+              const data = JSON.parse(e.data);
+              livePrice = parseFloat(data.p);
+              Trading.updateUI();
+            };
+
+            ws.onclose = () => {
+              document.getElementById("connStatus").classList.add("bg-red-500");
+              document
+                .getElementById("connStatus")
+                .classList.remove("bg-green-500", "animate-pulse");
+              setTimeout(connect, 1000);
+            };
+          };
+          connect();
+        },
+
+        getCurrentScore() {
+          let total = Trading.pnl;
+          if (Trading.dir && livePrice > 0) {
+            const d = (livePrice - Trading.entry) / Trading.entry;
+            total +=
+              d * 100 * Trading.leverage * (Trading.dir === "short" ? -1 : 1);
+          }
+          return total;
+        },
+
+        updateUI() {
+          const score = Trading.getCurrentScore();
+          const myPnLEl = document.getElementById("p1PnL");
+          myPnLEl.innerText = score.toFixed(2) + "%";
+          myPnLEl.className =
+            score >= 0
+              ? "text-2xl font-bold text-green relative z-10"
+              : "text-2xl font-bold text-red-500 relative z-10";
+        },
+
+        async open(d) {
+          if (!livePrice || livePrice === 0) {
+            alert("Wait for market data...");
+            return;
+          }
+          if (Trading.isOpen) return;
+          Trading.isOpen = true;
+
+          Trading.dir = d;
+          Trading.entry = livePrice;
+
+          document.getElementById("btnGroup").classList.add("hidden");
+          document.getElementById("btnClose").classList.remove("hidden");
+
+          const s = d.toUpperCase() + " " + Trading.leverage + "x";
+          document.getElementById("p1Status").innerText = s;
+
+          // NO DB UPDATE IN PRACTICE MODE
+          if (!isPractice) {
+            try {
+              await updateDoc(doc(db, "battles", currentBattleId), {
+                [isHost ? "hostData.status" : "joinerData.status"]: s,
+              });
+            } catch (e) {
+              console.error("Update failed", e);
+            }
+          }
+
+          Trading.isOpen = false;
+        },
+
+        async close() {
+          if (!Trading.dir) return;
+          if (Trading.isOpen) return;
+          Trading.isOpen = true;
+
+          const d = (livePrice - Trading.entry) / Trading.entry;
+          Trading.pnl +=
+            d * 100 * Trading.leverage * (Trading.dir === "short" ? -1 : 1);
+
+          Trading.dir = null;
+          Trading.entry = 0;
+
+          document.getElementById("btnGroup").classList.remove("hidden");
+          document.getElementById("btnClose").classList.add("hidden");
+          document.getElementById("p1Status").innerText = "FLAT";
+
+          // NO DB UPDATE IN PRACTICE MODE
+          if (!isPractice) {
+            try {
+              await updateDoc(doc(db, "battles", currentBattleId), {
+                [isHost ? "hostData.status" : "joinerData.status"]: "FLAT",
+                [isHost ? "hostScore" : "joinerScore"]: Trading.pnl,
+              });
+            } catch (e) {
+              console.error("Close failed", e);
+            }
+          }
+
+          Trading.isOpen = false;
+        },
+      };
+
+      // --- SYNC LOOP (Only active in Multiplayer) ---
+      setInterval(() => {
+        if (!isPractice && gameActive && currentBattleId && livePrice > 0) {
+          const currentTotal = Trading.getCurrentScore();
+          updateDoc(doc(db, "battles", currentBattleId), {
+            [isHost ? "hostScore" : "joinerScore"]: currentTotal,
+          }).catch(() => {});
+        }
+      }, 2000);
+
+      window.Game = {
+        // --- NEW: PRACTICE MODE ---
+        startPractice() {
+          isPractice = true;
+          gameActive = true;
+
+          // Adjust UI for Practice
+          document
+            .getElementById("practiceIndicator")
+            .classList.remove("hidden");
+          document.getElementById("practiceExitBtn").classList.remove("hidden");
+          document.getElementById("battleTimer").innerText = "∞"; // Infinite time
+          document.getElementById("potSize").innerText = "0 XP";
+          document.getElementById("p2Status").innerText = "SIMULATION";
+          document.getElementById("p2PnL").innerText = "---";
+          document.getElementById("p2Box").style.opacity = "0.5";
+
+          App.goTo("arena");
+          Trading.init();
+        },
+
+        async create() {
+          const w = parseInt(document.getElementById("wagerInput").value);
+          const btn = document.getElementById("btnCreate");
+          btn.innerText = "PROCESSING...";
+          btn.disabled = true;
+
+          const code = Math.random().toString(36).substring(2, 6).toUpperCase();
+
+          try {
+            await runTransaction(db, async (t) => {
+              const uRef = doc(db, "users", currentUser);
+              const uSnap = await t.get(uRef);
+              if (uSnap.data().xp < w) throw "NOT ENOUGH XP";
+
+              t.update(uRef, { xp: increment(-w) });
+              t.set(doc(db, "battles", code), {
+                code,
+                host: currentUser,
+                joiner: null,
+                wager: w,
+                status: "waiting",
+                startTime: null,
+                hostScore: 0,
+                joinerScore: 0,
+                hostData: { status: "FLAT" },
+                joinerData: { status: "FLAT" },
+              });
+            });
+
+            currentBattleId = code;
+            isHost = true;
+            isPractice = false;
+            document.getElementById("generatedCode").innerText = code;
+            App.goTo("waiting");
+            Game.listen(code);
+          } catch (e) {
+            alert(e);
+            btn.innerText = "CONFIRM PAYMENT";
+            btn.disabled = false;
+          }
+        },
+
+        async cancel() {
+          if (!currentBattleId) return;
+          try {
+            await runTransaction(db, async (t) => {
+              const bRef = doc(db, "battles", currentBattleId);
+              const bSnap = await t.get(bRef);
+              if (bSnap.exists() && bSnap.data().status === "waiting") {
+                t.update(doc(db, "users", currentUser), {
+                  xp: increment(bSnap.data().wager),
+                });
+                t.delete(bRef);
+              }
+            });
+          } catch (e) {
+            console.log(e);
+          }
+          Game.backToLobby();
+        },
+
+        async join() {
+          const code = document.getElementById("joinCode").value.toUpperCase();
+          const btn = document.getElementById("btnJoin");
+          btn.innerText = "VERIFYING...";
+          btn.disabled = true;
+
+          try {
+            await runTransaction(db, async (t) => {
+              const bRef = doc(db, "battles", code);
+              const bSnap = await t.get(bRef);
+              if (!bSnap.exists() || bSnap.data().status !== "waiting")
+                throw "INVALID ROOM";
+
+              const w = bSnap.data().wager;
+              const uRef = doc(db, "users", currentUser);
+              const uSnap = await t.get(uRef);
+
+              if (uSnap.data().xp < w) throw "NOT ENOUGH XP";
+
+              t.update(uRef, { xp: increment(-w) });
+              t.update(bRef, {
+                joiner: currentUser,
+                status: "active",
+                startTime: Date.now(),
+              });
+            });
+
+            currentBattleId = code;
+            isHost = false;
+            isPractice = false;
+            Game.listen(code);
+          } catch (e) {
+            alert(e);
+            btn.innerText = "PAY & FIGHT";
+            btn.disabled = false;
+          }
+        },
+
+        listen(c) {
+          unsub = onSnapshot(doc(db, "battles", c), (s) => {
+            if (!s.exists()) {
+              if (
+                !isHost &&
+                document
+                  .getElementById("view-result")
+                  .classList.contains("hidden")
+              ) {
+                alert("Room closed by host");
+                Game.backToLobby();
+              }
+              return;
+            }
+
+            const d = s.data();
+
+            // GAME START
+            if (d.status === "active") {
+              if (!gameActive) {
+                gameActive = true;
+                App.goTo("arena");
+                Trading.init();
+                document.getElementById("potSize").innerText =
+                  d.wager * 2 + " XP";
+
+                // Hide practice stuff if real game
+                document
+                  .getElementById("practiceIndicator")
+                  .classList.add("hidden");
+                document
+                  .getElementById("practiceExitBtn")
+                  .classList.add("hidden");
+                document.getElementById("p2Box").style.opacity = "1";
+
+                if (timerInterval) clearInterval(timerInterval);
+
+                timerInterval = setInterval(() => {
+                  const elapsed = Math.floor((Date.now() - d.startTime) / 1000);
+                  const left = Math.max(0, 300 - elapsed);
+                  const min = Math.floor(left / 60);
+                  const sec = left % 60;
+                  document.getElementById(
+                    "battleTimer"
+                  ).innerText = `${min}:${sec.toString().padStart(2, "0")}`;
+
+                  if (left <= 0 && isHost && gameActive) {
+                    gameActive = false;
+                    Game.finish();
+                  }
+                }, 1000);
+              }
+
+              const enemyScore = isHost ? d.joinerScore : d.hostScore;
+              const enemyStatus = isHost
+                ? d.joinerData?.status || "FLAT"
+                : d.hostData?.status || "FLAT";
+
+              const elScore = document.getElementById("p2PnL");
+              elScore.innerText = enemyScore.toFixed(2) + "%";
+              elScore.className =
+                enemyScore >= 0
+                  ? "text-2xl font-bold text-green"
+                  : "text-2xl font-bold text-red-500";
+
+              document.getElementById("p2Status").innerText = enemyStatus;
+            }
+
+            if (d.status === "finished") {
+              gameActive = false;
+              if (ws) ws.close();
+              if (timerInterval) clearInterval(timerInterval);
+
+              App.goTo("result");
+
+              const myScore = isHost ? d.hostScore : d.joinerScore;
+              const enemyScore = isHost ? d.joinerScore : d.hostScore;
+
+              document.getElementById("resYou").innerText =
+                myScore.toFixed(2) + "%";
+              document.getElementById("resEnemy").innerText =
+                enemyScore.toFixed(2) + "%";
+
+              const title = document.getElementById("resTitle");
+              const sub = document.getElementById("resSub");
+
+              if (d.winner === currentUser) {
+                title.innerText = "VICTORY";
+                title.className = "text-7xl font-bold italic mb-2 text-p1";
+                sub.innerText = `YOU WON ${d.wager * 2} XP`;
+              } else if (d.winner === "DRAW") {
+                title.innerText = "DRAW";
+                title.className = "text-7xl font-bold italic mb-2 text-white";
+                sub.innerText = "XP RETURNED";
+              } else {
+                title.innerText = "DEFEAT";
+                title.className = "text-7xl font-bold italic mb-2 text-p2";
+                sub.innerText = "BET LOST";
+              }
+            }
+          });
+        },
+
+        async finish() {
+          // NO FINISH IN PRACTICE
+          if (isPractice) return;
+
+          const finalScore = Trading.getCurrentScore();
+          await updateDoc(doc(db, "battles", currentBattleId), {
+            [isHost ? "hostScore" : "joinerScore"]: finalScore,
+          });
+
+          await runTransaction(db, async (t) => {
+            const ref = doc(db, "battles", currentBattleId);
+            const snap = await t.get(ref);
+            const d = snap.data();
+            if (d.status === "finished") return;
+
+            const h = d.hostScore || 0;
+            const j = d.joinerScore || 0;
+
+            let w = "DRAW";
+            if (h > j) w = d.host;
+            else if (j > h) w = d.joiner;
+
+            if (w !== "DRAW") {
+              t.update(doc(db, "users", w), { xp: increment(d.wager * 2) });
+            } else {
+              t.update(doc(db, "users", d.host), { xp: increment(d.wager) });
+              t.update(doc(db, "users", d.joiner), { xp: increment(d.wager) });
+            }
+            t.update(ref, { status: "finished", winner: w });
+          });
+        },
+
+        backToLobby() {
+          if (unsub) unsub();
+          if (ws) ws.close();
+          if (timerInterval) clearInterval(timerInterval);
+
+          gameActive = false;
+          currentBattleId = null;
+          isHost = false;
+          isPractice = false;
+
+          Trading.pnl = 0;
+          Trading.dir = null;
+          Trading.entry = 0;
+
+          document.getElementById("btnCreate").innerText = "CONFIRM PAYMENT";
+          document.getElementById("btnCreate").disabled = false;
+          document.getElementById("btnJoin").innerText = "PAY & FIGHT";
+          document.getElementById("btnJoin").disabled = false;
+
+          document.getElementById("btnGroup").classList.remove("hidden");
+          document.getElementById("btnClose").classList.add("hidden");
+
+          // Reset UI from Practice changes
+          document.getElementById("practiceIndicator").classList.add("hidden");
+          document.getElementById("practiceExitBtn").classList.add("hidden");
+          document.getElementById("p2Box").style.opacity = "1";
+
+          App.goTo("lobby");
+        },
+      };
+    </script>
+  </body>
+</html>
